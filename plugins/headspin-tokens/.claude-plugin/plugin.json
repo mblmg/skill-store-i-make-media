@@ -1,0 +1,6 @@
+{
+  "name": "headspin-tokens",
+  "description": "HeadspinUI-Design-Tokens auf WordPress-Seiten mit Breakdance konsequent verwenden: Farben, Schriftgrößen, Abstände, Radien und Layout ohne feste Werte.",
+  "version": "1.0.0",
+  "author": { "name": "Magnus Brühl" }
+}

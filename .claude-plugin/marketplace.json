@@ -28,6 +28,16 @@
       "source": "./plugins/unslop",
       "description": "Spiegel von heydamir/unslop (KI-typische Oberflächen in gestaltete Interfaces umbauen).",
       "homepage": "https://github.com/heydamir/unslop"
+    },
+    {
+      "name": "kundentexte",
+      "source": "./plugins/kundentexte",
+      "description": "Eigener Skill: E-Mails, Konzepte und Angebote an Webdesign-Kunden in Magnus' Stimme schreiben (Du-Form, ohne Fachjargon)."
+    },
+    {
+      "name": "headspin-tokens",
+      "source": "./plugins/headspin-tokens",
+      "description": "Eigener Skill: HeadspinUI-Design-Tokens auf WordPress- und Breakdance-Seiten statt fester Werte verwenden."
     }
   ]
 }
