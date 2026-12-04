@@ -9,6 +9,7 @@ Claude-Plugin-Marktplatz mit Spiegeln von Skills, die selbst keinen Marktplatz h
 | voice-and-tone | Eigener Skill nach dem [Mailchimp Content Style Guide](https://styleguide.mailchimp.com/voice-and-tone/) | Von Hand |
 | kundentexte | Eigener Skill für Kundentexte (E-Mails, Konzepte, Angebote) | Von Hand |
 | headspin-tokens | Eigener Skill für HeadspinUI-Design-Tokens | Von Hand |
+| webdesign-projekt-setup | Eigener Skill zum Einrichten neuer Webdesign-Kundenordner | Von Hand |
 | unslop | [heydamir/unslop](https://github.com/heydamir/unslop) | GitHub Action, täglich 04:17 UTC |
 
 ## Einrichtung in claude.ai

@@ -38,6 +38,11 @@
       "name": "headspin-tokens",
       "source": "./plugins/headspin-tokens",
       "description": "Eigener Skill: HeadspinUI-Design-Tokens auf WordPress- und Breakdance-Seiten statt fester Werte verwenden."
+    },
+    {
+      "name": "webdesign-projekt-setup",
+      "source": "./plugins/webdesign-projekt-setup",
+      "description": "Eigener Skill: neue Webdesign-Kundenordner für Claude Code einrichten (CLAUDE.md, Rückfrage-Regeln, lokaler WordPress-MCP-Server)."
     }
   ]
 }
