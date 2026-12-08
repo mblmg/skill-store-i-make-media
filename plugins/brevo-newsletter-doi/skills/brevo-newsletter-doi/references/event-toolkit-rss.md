@@ -31,8 +31,8 @@ Der Assistent hat diese Schritte; jeder lässt sich später über „Bearbeiten�
 - **Wie die Mail aussieht:** nur in einem echten Postfach. Magnus fragen, ob die Mail vollständig ankam (Bilder, Termine, Links).
 - Der nächste Versand fällt aus, wenn die kommende Ausgabe leer ist (`etcf/get-weekly-preview`, `issue: next`). Das Magnus sagen, damit er nicht auf eine Mail wartet.
 
-## Bekannte Punkte (Stand 2.12.1)
+## Bekannte Punkte (Stand 2.13.1)
 
-- **Abstände im Inhalt:** Bild → Titel und Datum → nächstes Bild waren gleich groß (16 px), man sah nicht, welcher Titel zu welchem Bild gehört. Patch an den Entwickler: in `includes/class-digest.php`, `email_html()`, Bild-Absatz `margin:0 0 12px`, Titel `margin:0 0 4px`, Datum `margin:0 0 40px`. Bis zum Update auf Wunsch per Filter `etcf_digest_email_html` auf der Seite korrigieren. Prüfen, ob eine neuere Plugin-Version das schon enthält.
+- **Abstände im Inhalt:** Bis 2.12.1 waren Bild → Titel und Datum → nächstes Bild gleich groß (16 px). Ab 2.13.1 behoben (`12px` / `4px` / `40px` in `email_html()`). Bei älteren Versionen aktualisieren.
 - **Schriften:** Viele Mailprogramme laden die Webfont nicht. Die Titel erscheinen dann in der Fallback-Schrift.
 - Die Abstände kommen aus dem HTML des Plugins, nicht aus der Brevo-Vorlage. Änderungen am Look also im Plugin bzw. per Filter `etcf_newsletter_content` / `etcf_digest_email_html`, nicht in Brevo.
