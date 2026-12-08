@@ -1,0 +1,6 @@
+{
+  "name": "brevo-newsletter-doi",
+  "description": "Newsletter mit Double-Opt-in über Brevo auf WordPress-/Breakdance-Seiten einrichten: Domain, Liste, DOI- und Willkommensmail, schlankes Formular, Danke-Seite, Verlinkung, optional RSS-Newsletter aus dem Event Toolkit.",
+  "version": "1.0.0",
+  "author": { "name": "Magnus Brühl" }
+}

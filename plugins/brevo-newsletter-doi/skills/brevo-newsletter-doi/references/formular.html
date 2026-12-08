@@ -1,0 +1,49 @@
+<!--
+  Schlankes Brevo-Anmeldeformular für ein Breakdance-Shortcode-Element.
+  Ersetzen: <prefix> (CSS-Präfix der Seite, z. B. saev), ACTION_URL (aus Brevo: Formular → Teilen → HTML,
+  action von form#sib-form), Texte, Link zur Datenschutzerklärung.
+  Button-Klassen an die Buttons der Seite anpassen (gerenderten Breakdance-Button ansehen).
+  Stand: läuft so auf schreiauf.de/newsletter/ (08.12.2026).
+-->
+<div class="<prefix>-newsletter-form sib-form" id="sib-form-container">
+  <div id="error-message" class="sib-form-message-panel <prefix>-newsletter-form__meldung <prefix>-newsletter-form__meldung--fehler" role="alert">
+    <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Das hat leider nicht geklappt. Prüf bitte deine E-Mail-Adresse und versuch es noch einmal.</span></div>
+  </div>
+  <div id="success-message" class="sib-form-message-panel <prefix>-newsletter-form__meldung" role="status">
+    <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Fast geschafft. Schau in dein Postfach und klick auf den Link in unserer E-Mail. Dann ist deine Anmeldung fertig.</span></div>
+  </div>
+  <div id="sib-container" class="sib-container--large">
+    <form id="sib-form" class="<prefix>-newsletter-form__form" method="POST" action="ACTION_URL" data-type="subscription">
+      <div class="sib-input sib-form-block <prefix>-newsletter-form__feld">
+        <div class="form__entry entry_block">
+          <div class="form__label-row <prefix>-newsletter-form__feld">
+            <label class="entry__label <prefix>-newsletter-form__label" for="EMAIL" data-required="*">Deine E-Mail-Adresse</label>
+            <div class="entry__field <prefix>-newsletter-form__zeile">
+              <input class="input <prefix>-newsletter-form__input" type="text" inputmode="email" id="EMAIL" name="EMAIL" autocomplete="email" placeholder="name@beispiel.de" data-required="true" required>
+              <div class="sib-form-block bde-button">
+                <button class="sib-form-block__button sib-form-block__button-with-loader button-atom button-atom--primary bde-button__button" form="sib-form" type="submit">
+                  <svg class="icon clickable__icon progress-indicator__icon sib-hide-loader-icon" viewBox="0 0 512 512" aria-hidden="true"><path d="M460.116 373.846l-20.823-12.022c-5.541-3.199-7.54-10.159-4.663-15.874 30.137-59.886 28.343-131.652-5.386-189.946-33.641-58.394-94.896-95.833-161.827-99.676C261.028 55.961 256 50.751 256 44.352V20.309c0-6.904 5.808-12.337 12.703-11.982 83.556 4.306 160.163 50.864 202.11 123.677 42.063 72.696 44.079 162.316 6.031 236.832-3.14 6.148-10.75 8.461-16.728 5.01z"/></svg>
+                  <span class="button-atom__text">Anmelden</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <label class="entry__error entry__error--primary <prefix>-newsletter-form__fehler"></label>
+        </div>
+      </div>
+      <input type="text" name="email_address_check" value="" class="input--hidden">
+      <input type="hidden" name="locale" value="de">
+    </form>
+  </div>
+  <p class="<prefix>-newsletter-form__hinweis">Nach der Anmeldung bekommst du eine E-Mail mit einem Bestätigungslink. Erst wenn du darauf klickst, nehmen wir dich in den Verteiler auf. In jedem Newsletter steht ein Link, mit dem du dich wieder abmeldest. Mehr dazu in unserer <a href="/datenschutzerklaerung/">Datenschutzerklärung</a>.</p>
+</div>
+<script>
+  window.REQUIRED_CODE_ERROR_MESSAGE = 'Bitte wähle eine Ländervorwahl aus.';
+  window.LOCALE = 'de';
+  window.EMAIL_INVALID_MESSAGE = window.SMS_INVALID_MESSAGE = "Bitte gib eine gültige E-Mail-Adresse ein.";
+  window.REQUIRED_ERROR_MESSAGE = "Bitte gib deine E-Mail-Adresse ein.";
+  window.GENERIC_INVALID_MESSAGE = "Bitte gib eine gültige E-Mail-Adresse ein.";
+  window.translation = { common: { selectedList: '{quantity} Liste ausgewählt', selectedLists: '{quantity} Listen ausgewählt', selectedOption: '{quantity} ausgewählt', selectedOptions: '{quantity} ausgewählt' } };
+  var AUTOHIDE = Boolean(0);
+</script>
+<script defer src="https://sibforms.com/forms/end-form/build/main.js"></script>

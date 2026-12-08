@@ -1,0 +1,31 @@
+/*
+  CSS zum Formular in formular.html, für insert-stylesheet (Sammlung "Newsletter").
+  <prefix> ersetzen. Mit HeadspinUI-Tokens; ohne HeadspinUI die Tokens durch die Variablen
+  der Seite ersetzen (Breakdance-Globals) oder Magnus fragen.
+  Stand: schreiauf.de, 08.12.2026.
+*/
+.<prefix>-newsletter-form { display: flex; flex-direction: column; gap: var(--hsp-xs); width: 100%; max-width: 75ch; }
+.<prefix>-newsletter-form .input--hidden { display: none !important; }
+.<prefix>-newsletter-form .sib-hide-loader-icon { display: none !important; }
+.<prefix>-newsletter-form .progress-indicator__icon { width: 1em; height: 1em; margin-right: 0.5em; fill: currentColor; animation: <prefix>-spin 1s linear infinite; }
+@keyframes <prefix>-spin { to { transform: rotate(360deg); } }
+
+.<prefix>-newsletter-form__form { display: block; }
+.<prefix>-newsletter-form__feld { display: flex; flex-direction: column; gap: var(--hsp-xxs); min-width: 0; flex: 1 1 18rem; }
+.<prefix>-newsletter-form__label { font-weight: 700; color: var(--hcl-neutral-12); }
+.<prefix>-newsletter-form__zeile { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--hsp-xxs); }
+.<prefix>-newsletter-form__input { font: inherit; font-size: var(--hfs-text-m); color: var(--hcl-neutral-12); background-color: var(--hcl-neutral-1); border: 2px solid var(--hcl-neutral-12); border-radius: var(--hrd-s); padding: var(--hsp-xxs) var(--hsp-xs); min-width: 0; width: auto; flex: 1 1 14rem; }
+.<prefix>-newsletter-form__input:focus { outline: 2px solid var(--hcl-brand-9); outline-offset: 2px; }
+.<prefix>-newsletter-form__fehler { color: var(--hcl-brand-11); font-size: var(--hfs-text-s); }
+.<prefix>-newsletter-form__fehler:empty { display: none; }
+
+/* Brevos main.js setzt bei Erfolg/Fehler die Klasse --active. */
+.<prefix>-newsletter-form__meldung { display: none; color: var(--hcl-neutral-12); background-color: var(--hcl-neutral-3); border: 2px solid var(--hcl-neutral-12); padding: var(--hsp-xs); }
+.<prefix>-newsletter-form__meldung.sib-form-message-panel--active { display: block; }
+.<prefix>-newsletter-form__meldung--fehler { background-color: var(--hcl-brand-3); border-color: var(--hcl-brand-11); }
+
+.<prefix>-newsletter-form__hinweis { margin: 0; font-size: var(--hfs-text-s); color: var(--hcl-neutral-11); }
+.<prefix>-newsletter-form__hinweis a { color: inherit; }
+
+/* Nur nötig, wenn die globale Regel die Sections seitlich auf 0 setzt (Section-Klasse anpassen). */
+.<prefix>-startseite-newsletter .section-container { padding-left: var(--hsp-xs) !important; padding-right: var(--hsp-xs) !important; }
