@@ -9,7 +9,7 @@ Oben die KONFIGURATION an die Seite anpassen:
   --hcl-neutral-2 (Hintergrund), --hcl-neutral-12 (Text), --hcl-neutral-11 (gedämpft).
 - Schriften: Webfont zuerst, dann Fallback. Viele Mailprogramme laden keine Webfonts.
 - Texte mit voice-and-tone und humanizer-de schreiben, Du/Sie wie auf der Seite.
-Brevo-Platzhalter: {{ doubleoptin }} (nur DOI-Mail), {{ unsubscribe }} (nur Mails nach der Bestätigung).
+Brevo-Platzhalter: DOI-Link (nur DOI-Mail, siehe DOI_LINK), {{ unsubscribe }} (nur Mails nach der Bestätigung).
 """
 import sys, pathlib
 
@@ -28,6 +28,9 @@ BTN   = "#000000"   # Button-Hintergrund
 BTN_TEXT = "#ffffff"
 HEAD  = "'Syne', Arial, Helvetica, sans-serif"
 BODY  = "'Atkinson Hyperlegible Mono', 'Courier New', monospace"
+# Link in der DOI-Mail: "{{ params.DOIurl }}" bei Anmeldung per API (Standard),
+# "{{ doubleoptin }}" bei einem Brevo-Formular.
+DOI_LINK = "{{ params.DOIurl }}"
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Syne:wght@800&display=swap" rel="stylesheet">'
 
 DOI = dict(
@@ -82,7 +85,7 @@ def mail(title, preheader, heading, body, footer_extra):
 # ------------------------------------------------------------ MAILS
 
 doi = mail(DOI["title"], DOI["preheader"], DOI["heading"],
-    p(DOI["intro"]) + button(DOI["button"], "{{ doubleoptin }}") + p(DOI["outro"]),
+    p(DOI["intro"]) + button(DOI["button"], DOI_LINK) + p(DOI["outro"]),
     "")  # Kein Abmeldelink: Wer die DOI-Mail bekommt, ist noch nicht angemeldet.
 
 welcome = mail(WILLKOMMEN["title"], WILLKOMMEN["preheader"], WILLKOMMEN["heading"],

@@ -47,7 +47,7 @@
     {
       "name": "brevo-newsletter-doi",
       "source": "./plugins/brevo-newsletter-doi",
-      "description": "Eigener Skill: Newsletter mit Double-Opt-in über Brevo einrichten (Formular, Mails, Danke-Seite, optional RSS-Newsletter aus dem Event Toolkit)."
+      "description": "Eigener Skill: Newsletter mit Double-Opt-in über Brevo einrichten, vorrangig per API (Breakdance-Formular mit eigener Brevo-Aktion, Mails, Danke-Seite, optional RSS-Newsletter aus dem Event Toolkit)."
     }
   ]
 }

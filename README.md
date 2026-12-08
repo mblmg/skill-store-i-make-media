@@ -10,7 +10,7 @@ Claude-Plugin-Marktplatz mit Spiegeln von Skills, die selbst keinen Marktplatz h
 | kundentexte | Eigener Skill für Kundentexte (E-Mails, Konzepte, Angebote) | Von Hand |
 | headspin-tokens | Eigener Skill für HeadspinUI-Design-Tokens | Von Hand |
 | webdesign-projekt-setup | Eigener Skill zum Einrichten neuer Webdesign-Kundenordner | Von Hand |
-| brevo-newsletter-doi | Eigener Skill: Newsletter mit Double-Opt-in über Brevo | Von Hand |
+| brevo-newsletter-doi | Eigener Skill: Newsletter mit Double-Opt-in über Brevo (per API) | Von Hand |
 | unslop | [heydamir/unslop](https://github.com/heydamir/unslop) | GitHub Action, täglich 04:17 UTC |
 
 ## Anleitungen zum Selbermachen

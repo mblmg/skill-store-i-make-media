@@ -1,48 +1,65 @@
 ---
 name: brevo-newsletter-doi
-description: Richtet auf einer Kundenseite (WordPress, Breakdance) einen Newsletter mit Double-Opt-in über Brevo ein - Domain und Absender, Liste, DOI- und Willkommensmail im Stil der Seite, schlankes Brevo-Formular auf einer eigenen Newsletter-Seite, Danke-Seite, Verlinkung auf der Website, optional Leadmagnet und der wöchentliche Programm-Newsletter per RSS-Kampagne aus dem Plugin Event Toolkit. Verwenden, wenn Magnus einen "Newsletter", eine "Newsletter-Anmeldung", "Double-Opt-in", "DOI-Flow", ein "Brevo-Formular" oder einen "RSS-Newsletter" für einen Kunden aufsetzen will.
+description: Richtet auf einer Kundenseite (WordPress, Breakdance) einen Newsletter mit Double-Opt-in über Brevo ein, vorrangig über die Brevo-API - Domain und Absender, Liste, DOI- und Willkommensmail im Stil der Seite, Breakdance-Formular mit eigener Aktion "Brevo Double-Opt-in", Danke-Seite, Verlinkung auf der Website, optional Leadmagnet und der wöchentliche Programm-Newsletter per RSS-Kampagne aus dem Plugin Event Toolkit. Verwenden, wenn Magnus einen "Newsletter", eine "Newsletter-Anmeldung", "Double-Opt-in", "DOI-Flow", ein "Brevo-Formular", die "Brevo-API" oder einen "RSS-Newsletter" für einen Kunden aufsetzen will.
 ---
 
 # Newsletter mit Double-Opt-in in Brevo
 
-Ablauf für Besucher: Formular auf der Website → Bestätigungsmail (DOI) → Klick → Danke-Seite und Willkommensmail (oder Leadmagnet-Mail) → Kontakt steht in der Liste → regelmäßiger Newsletter.
+Ablauf für Besucher: Breakdance-Formular auf der Website → WordPress schickt die Adresse an die Brevo-API → Bestätigungsmail (DOI) → Klick → Danke-Seite, Kontakt steht in der Liste → Brevo-Automation schickt die Willkommensmail (oder Leadmagnet-Mail) → regelmäßiger Newsletter.
 
-Erprobt auf japanisch-lehrer.de (Leadmagnet, 07.12.2026) und schreiauf.de (Newsletter mit Event-Toolkit-RSS, 08.12.2026).
+Erprobt mit Brevo-Formular auf japanisch-lehrer.de (Leadmagnet, 07.12.2026) und schreiauf.de (Newsletter mit Event-Toolkit-RSS, 08.12.2026). Der API-Weg ist seit 08.12.2026 der Standard für neue Formulare und noch nicht an einer echten Anmeldung erprobt: beim ersten Einsatz die Punkte unter „Beim ersten Einsatz prüfen“ abhaken und hier nachtragen.
+
+**Bestehende Formulare** auf schreiauf.de und japanisch-lehrer.de (Brevo-Formular per Shortcode) bleiben, wie sie sind, bis Magnus etwas anderes sagt.
 
 Dateien in diesem Skill:
-- `references/formular.html`: schlankes Brevo-Formular zum Einbetten
-- `references/formular.css`: CSS dazu
+- `references/brevo-doi-action.php`: mu-plugin, Breakdance-Formularaktion „Brevo Double-Opt-in“
 - `references/mailbuild.py`: erzeugt DOI- und Willkommensmail im Stil der Seite
 - `references/event-toolkit-rss.md`: wöchentlicher Programm-Newsletter aus dem Event Toolkit
+- `references/browser-und-brevo-formular.md`: Fallback ohne API (Brevo im Browser, Brevo-Formular per Shortcode)
+- `references/formular.html`, `references/formular.css`: Brevo-Formular für den Fallback
 
 ## Arbeitsweise
 
-- **Brevo immer über Claude in Chrome** bedienen, nicht im eingebauten Browser: Dort ist Magnus eingeloggt. Eigenen Tab öffnen, am Ende schließen.
+- **Brevo über die API**, nicht über die Oberfläche. Das spart viele Tokens (keine Screenshots, keine Seitentexte) und umgeht die wackeligen Editoren. Im Browser (Claude in Chrome, eigener Tab) nur, was die API nicht kann: Automation für die Willkommensmail, RSS-Integration, AV-Vertrag. Ohne Schlüssel alles nach `references/browser-und-brevo-formular.md`.
 - **WordPress nur über den lokalen MCP-Server des Kundenordners** (siehe Projekt-`CLAUDE.md`), CSS-Präfix aus `site-info`.
 - **Texte** (Seiten, Mails, Formularmeldungen): `voice-and-tone`, danach `humanizer-de`. Du- oder Sie-Form wie auf der Kundenseite.
-- **Passwörter, API-Schlüssel, DNS-Logins** gibt Magnus selbst ein. Kein Brevo-API-Schlüssel nötig, der ganze Ablauf geht in der Oberfläche.
 - **Plugin-Optionen nie komplett ausgeben** (z. B. `etcf_*_settings`): Darin können Tokens für Instagram, Telegram oder Brevo stehen. Nur die Schlüssel abfragen, die gebraucht werden.
+
+## 0. API-Schlüssel (macht Magnus)
+
+Schlüssel gibt Magnus selbst ein. Claude liest, zeigt und tippt sie nie, auch nicht zum Prüfen.
+
+1. **Für die Einrichtung:** Brevo → Profil-Menü → SMTP & API → Tab API-Schlüssel → Schlüssel erzeugen, Name „Claude Einrichtung <Datum>“. Magnus legt ihn als Header-Datei außerhalb von Nextcloud ab: `%USERPROFILE%\.brevo\<kunde>.txt` mit genau einer Zeile `api-key: xkeysib-…`. Claude benutzt die Datei nur über curl (`-H @datei`) und öffnet sie nie mit Read, cat o. Ä.
+2. **Für die Website:** zweiter Schlüssel „Website <domain>“. Magnus trägt ihn in `wp-config.php` ein: `define( 'BREVO_API_KEY', '…' );` (Hoster-Dateimanager oder SFTP).
+3. **Gesperrte IPs:** Ist in Brevo unter Sicherheit „Unbekannte IP-Adressen blockieren“ an, lehnt Brevo Anfragen trotz gültigem Schlüssel ab. Dann gibt Magnus seine IP und die IP des Webservers frei.
+4. **Nach der Einrichtung** löscht Magnus den Einrichtungsschlüssel und die Header-Datei. Der Website-Schlüssel bleibt.
+
+Aufruf (Bash, Basis `https://api.brevo.com/v3`):
+
+```bash
+K="$HOME/.brevo/<kunde>.txt"; B=https://api.brevo.com/v3
+curl -s -H @"$K" -H 'accept: application/json' "$B/account" | python -c "import json,sys; d=json.load(sys.stdin); print(d.get('companyName'), d.get('email'))"
+```
+
+JSON-Bodies vorher mit Python in eine Datei im Scratchpad schreiben und mit `--data @datei -H 'content-type: application/json'` schicken, statt sie in der Kommandozeile zu escapen. Antworten mit Python auf die nötigen Felder kürzen. Bei 401 „Key not found“ ist der Schlüssel falsch, bei einer Ablehnung trotz gültigem Schlüssel die IP-Sperre prüfen.
 
 ## 1. Bestandsaufnahme (zuerst, vor dem Anlegen)
 
-In Brevo nachsehen, was es schon gibt, damit nichts doppelt entsteht:
-- **Domains und Absender:** Einstellungen → Absender, Domains & dedizierte IPs.
-- **Listen:** Kontakte → Listen (IDs und Kontaktzahl notieren).
-- **Templates:** Marketing → Templates.
-- **Formulare:** Marketing → Formulare.
-- **Integrationen:** Profil-Menü unten links → Integrationen → Tab „Meine Integrationen“ (z. B. eine RSS-Kampagne, die schon läuft).
-- **Kampagnen:** Marketing → Kampagnen (wurde schon etwas verschickt, an welche Liste?).
+Per API nachsehen, was es schon gibt, damit nichts doppelt entsteht:
+- `GET /senders/domains` und `GET /senders`: Domains (authentifiziert?) und Absender.
+- `GET /contacts/lists?limit=50` und `GET /contacts/folders`: Listen mit IDs und Kontaktzahl.
+- `GET /smtp/templates?limit=100`: vorhandene Templates (IDs, aktiv?).
+- `GET /emailCampaigns?limit=20`: Wurde schon etwas verschickt, an welche Liste?
+- Nur im Browser: Profil-Menü → Integrationen → „Meine Integrationen“ (läuft schon eine RSS-Kampagne?) und Automationen.
 
 Auf der Website: Gibt es schon eine Newsletter-Seite, ein Formular, Hinweise in der Datenschutzerklärung? Ist das Plugin Event Toolkit aktiv (dann Abschnitt 8)?
 
 ## 2. Domain authentifizieren und Absender anlegen
 
-Einstellungen → **Absender, Domains & dedizierte IPs** → Tab **Domains** → Domain hinzufügen. Die DNS-Einträge trägt Magnus beim Hoster ein:
-- TXT `@` = `brevo-code:…`
-- CNAME `brevo1._domainkey` → `b1.<domain-mit-bindestrichen>.dkim.brevo.com`, ebenso `brevo2`
-- **DMARC:** Gibt es schon einen `_dmarc`-Eintrag, behalten. Fehlt er, Brevos Vorschlag nehmen.
-
-Dann in Brevo **Authentifizieren** bzw. **Neu prüfen**.
+1. `POST /senders/domains` mit `{"name": "<domain>"}`. Die Antwort enthält `dns_records` (`brevo_code`, `dkim_record`, `dmarc_record`, je mit `host_name`, `type`, `value`, `status`). Ist die Domain schon da: `GET /senders/domains/<domain>`.
+2. Die Einträge Magnus als Tabelle geben, er trägt sie beim Hoster ein. **DMARC:** Gibt es schon einen `_dmarc`-Eintrag, behalten. Fehlt er, Brevos Vorschlag nehmen.
+3. Mit `Resolve-DnsName` prüfen, ob die Einträge sichtbar sind, dann `PUT /senders/domains/<domain>/authenticate`. „DNS records not properly configured“ heißt: noch warten oder Eintrag falsch. Danach `GET /senders/domains/<domain>`: `verified` und `authenticated` müssen `true` sein.
+4. `POST /senders` mit `{"name": "<Absendername>", "email": "info@<domain>"}`. Das Postfach muss existieren; Brevo schickt dorthin eine Bestätigung, die Magnus anklickt.
 
 Stolperfalle: Brevo fragt zufällig einen Nameserver. Hängt ein Secondary, wechselt das Ergebnis zwischen „authentifiziert“ und „DMARC-Fehler“. Prüfen:
 
@@ -52,83 +69,79 @@ Resolve-DnsName example.de -Type SOA -Server ns1.hoster.de -DnsOnly   # Serial j
 Resolve-DnsName brevo1._domainkey.example.de -Type CNAME -Server ns1.hoster.de -DnsOnly
 ```
 
-Tab **Absender** → Absender hinzufügen (z. B. `info@` oder `newsletter@`). Das Postfach muss existieren. Grün sein müssen: verifiziert, DKIM eigene Domain, DMARC.
-
 ## 3. Liste anlegen
 
-Kontakte → Listen → **Liste erstellen**, Name „<Kunde> – Newsletter“ (bzw. „– Leadmagnet“). ID merken.
+`GET /contacts/folders` (Ordner-ID, sonst Ordner anlegen), dann `POST /contacts/lists` mit `{"name": "<Kunde> – Newsletter", "folderId": <id>}` (bzw. „– Leadmagnet“). Die zurückgegebene `id` notieren.
 
 Achtung: Brevo hat eine „Ihre erste Liste“ (#2), in der oft nur die Kontoadresse steht. Neue Formulare und Kampagnen nie aus Versehen dorthin schicken.
 
 ## 4. Mails: DOI und Willkommen
 
-Marketing → Templates. Am einfachsten die Brevo-Standards duplizieren (⋮ → Duplizieren):
+**HTML erzeugen:** `references/mailbuild.py` anpassen (Farben, Schriften, Texte, Adresse oben im Skript; `DOI_LINK = "{{ params.DOIurl }}"` für den API-Weg) und ausführen: `python references/mailbuild.py <Ausgabeordner>`. Farben und Schriften von der Kundenseite holen (HeadspinUI-Tokens bzw. Breakdance-Globals), als feste Hex-Werte: Mails kennen keine CSS-Variablen. Regeln für Mail-HTML: Tabellen-Layout, alles inline, Bilder JPG/PNG (kein WebP), Webfonts nur mit Fallback.
 
-| Zweck | Vorlage | Wichtig |
-|---|---|---|
-| Bestätigungsmail (DOI) | „Standard-Template für Double-Opt-In-Bestätigungen“ | Button auf `{{ doubleoptin }}`. Kein Abmeldelink, keine Werbung. |
-| Willkommensmail bzw. Leadmagnet | „Standard-Template – Endgültige Bestätigungs-E-Mail“ | Abmeldelink `{{ unsubscribe }}` im Fuß. Leadmagnet: Download-Button hierhin, nie in die DOI-Mail. |
+**Hochladen** mit `POST /smtp/templates`, Body (mit Python aus der HTML-Datei bauen):
 
-Brevo legt diese Standard-Templates beim ersten DOI-Formular selbst an, falls sie fehlen.
+```json
+{"templateName": "<Kunde> – DOI-Bestätigung", "subject": "Bitte bestätige deine Anmeldung",
+ "sender": {"name": "<Absendername>", "email": "info@<domain>"}, "replyTo": "info@<domain>",
+ "htmlContent": "<html…>", "isActive": true, "tag": "optin"}
+```
 
-**Eigenes Design:** `references/mailbuild.py` anpassen (Farben, Schriften, Texte, Adresse oben im Skript) und ausführen: `python references/mailbuild.py <Ausgabeordner>`. Farben und Schriften von der Kundenseite holen (HeadspinUI-Tokens bzw. Breakdance-Globals), als feste Hex-Werte: Mails kennen keine CSS-Variablen. Regeln für Mail-HTML: Tabellen-Layout, alles inline, Bilder JPG/PNG (kein WebP), Webfonts nur mit Fallback (viele Mailprogramme laden sie nicht).
+Antwort: `{"id": …}`, die ID notieren. Willkommensmail genauso, ohne `tag`. Ändern mit `PUT /smtp/templates/<id>` (alle Felder optional, Antwort 204). Vorschautext steht im HTML (Preheader aus `mailbuild.py`).
 
-**HTML in Brevo einsetzen** (Template → Inhalt → Bearbeiten öffnet einen Code-Editor):
-1. Inhalt per JavaScript in die Textarea setzen: nativen `value`-Setter von `HTMLTextAreaElement.prototype` aufrufen, dann ein `input`-Event auslösen.
-2. Danach einmal in die Textarea klicken und `End`, `Leertaste`, `Backspace` drücken. Erst dann übernimmt Brevo die Änderung.
-3. Speichern, im Template Absender, Absendername, Betreff und Vorschautext (unter 35 Zeichen) setzen.
-4. Namen ändern: auf das Namensfeld oben klicken bzw. per Dreifachklick markieren, dann tippen.
-5. **Speichern → Speichern und aktivieren.** Nur aktive Templates lassen sich im Formular auswählen.
+| Zweck | Wichtig |
+|---|---|
+| Bestätigungsmail (DOI) | Button auf `{{ params.DOIurl }}`. Kein Abmeldelink, keine Werbung. |
+| Willkommensmail bzw. Leadmagnet | Abmeldelink `{{ unsubscribe }}` im Fuß. Leadmagnet: Download-Button hierhin, nie in die DOI-Mail. |
 
-Brevos Vorschau zeigt Platzhalter wie `{{ doubleoptin }}` nur als Text. Ob die Links gehen, zeigt erst die echte Mail.
+**Willkommensmail verschicken (Browser, einmalig):** Die API kennt keine Willkommensmail nach der Bestätigung und kann keine Automationen anlegen. In Brevo → Automationen → neue Automation mit Auslöser „Kontakt zu einer Liste hinzugefügt“ (Liste aus Schritt 3) → „E-Mail senden“ mit dem Willkommens-Template → aktivieren.
 
-## 5. Anmeldeformular in Brevo
+## 5. Anmeldeformular in Breakdance
 
-Marketing → Formulare → **Anmeldeformular erstellen**:
-1. **Einstellungen:** Name „<Kunde> – Newsletter-Anmeldung“, Liste aus Schritt 3.
-2. **Gestaltung:** nur das Feld E-Mail. Erfolgs- und Fehlermeldung auf Deutsch (z. B. „Fast geschafft. Schau in dein Postfach und klick auf den Link in unserer E-Mail.“).
-3. **Bestätigung:** Double-Opt-in, DOI-Template aus Schritt 4. Weiterleitung nach dem Bestätigungsklick auf die Danke-Seite (Schritt 6). **Finale Bestätigungs-E-Mail** an, Willkommens- bzw. Leadmagnet-Template wählen.
-4. Speichern → **Teilen** → Tab **HTML** (nicht „Einfaches HTML“). Daraus wird nur die `action`-URL von `form#sib-form` gebraucht.
+**mu-plugin installieren:** `references/brevo-doi-action.php` als `wp-content/mu-plugins/brevo-doi-action.php` ablegen (per `php-eval` mit `file_put_contents`, Ordner vorher mit `wp_mkdir_p` anlegen). Eine Datei, keine Unterordner: mu-plugins lädt nur Dateien direkt im Ordner. Die Aktion registriert sich auf `init` und taucht im Formular unter „Actions After Submit“ als „Brevo Double-Opt-in“ auf (Slug `imm_brevo_doi`). Prüfen:
+
+```php
+return array_map(fn($a) => $a::slug(), \Breakdance\Forms\Actions\ActionProvider::getInstance()->actions);
+```
+
+**Formular:** Breakdance-Standardelement Form Builder (`EssentialElements\FormBuilder`):
+- Ein Feld E-Mail (Typ `email`, ID `email`, Pflicht, Label „Deine E-Mail-Adresse“). Optional Vorname mit eigener ID (wird Attribut `FIRSTNAME`).
+- Aktion „Brevo Double-Opt-in“: Listen-IDs (Schritt 3), DOI-Template-ID (Schritt 4), Weiterleitung nach Bestätigung = Danke-Seite (Schritt 6), Feld-ID E-Mail (leer = `email`), Fehlermeldung auf Deutsch.
+- Erfolgsmeldung des Formulars: z. B. „Fast geschafft. Schau in dein Postfach und klick auf den Link in unserer E-Mail.“
+- „Store Submission“ nur zum Testen anschalten: Dann steht im Eintrag unter „Brevo“ Status und Antwort der API (nie der Schlüssel). Danach wieder aus, damit keine Adressen in WordPress liegen.
+- Button-Stil und Abstände über das Formular-Design bzw. globale Formular-Einstellungen der Seite, Tokens statt fester Werte (Skill `headspin-tokens`). Checkbox-Korrektur aus der Webdesign-`CLAUDE.md` prüfen, falls Checkboxen dazukommen.
+
+Formularaktionen lassen sich über `edit-post` womöglich nicht setzen (`set-element-form` oder `php-eval` versuchen). Klappt beides nicht, trägt Magnus die Aktion im Builder ein; Claude gibt ihm die Werte.
 
 ## 6. Auf der Website einbinden
 
-Breakdance-Formulare haben keine Brevo-Aktion, deshalb Brevos Formular schlank nachbauen.
+**Newsletter-Seite** (z. B. `/newsletter/`): Section, kurzer Intro-Text (RichText), darunter das Formular, darunter ein RichText mit kleinem Hinweis: was nach der Anmeldung passiert, „In jedem Newsletter steht ein Link, mit dem du dich wieder abmelden kannst.“, Link zur Datenschutzerklärung. Alle Texte in normalen Textelementen, damit Magnus sie im Builder ändern kann.
 
-**Newsletter-Seite** (z. B. `/newsletter/`): Section, kurzer Intro-Text (RichText), darunter ein **Div** „Anmeldeformular“ (vertikal, Abstand `--hsp-xs`, Klasse für die Lesebreite) mit zwei Kindern:
-1. **Shortcode-Element** (Standard-Element, gibt HTML ungefiltert aus) mit `references/formular.html`, nur das Formular.
-2. **RichText** mit Klasse `<prefix>-newsletter-form__hinweis`: was nach der Anmeldung passiert, Abmeldung, Link zur Datenschutzerklärung (Beispieltext unten in `formular.html`).
+**Danke-Seite** (z. B. `/newsletter-bestaetigt/`): ein kurzer Satz, Link ins Programm oder zum Download. Nicht im Menü, in Yoast `noindex`. Ist die Weiterleitung der Formularaktion.
 
-Alle Texte, die Magnus später ändern will, gehören in normale Textelemente. Im Shortcode bleibt nur Technik. Das HTML im Shortcode ohne Zeilenumbrüche speichern (`>\s+<` → `><`, Zeilen im `<script>` mit Leerzeichen verbinden): Bearbeitet Magnus den Shortcode im Builder, wurden die Abstände sonst viel zu groß (schreiauf.de, 08.12.2026).
+**Verlinken:** Section auf der Startseite (Überschrift, ein Satz, Button zur Newsletter-Seite) und überall, wo die Seite schon zum Abonnieren einlädt (z. B. Kalender- oder Telegram-Kasten). Dort Links als Breakdance-Standardbuttons (`EssentialElements\Button`, Stil `secondary`) statt Textlinks. Ein langer Button-Text bricht in schmalen Spalten um, mit Magnus klären.
 
-Zum Formular-HTML:
-- `<prefix>` durch das CSS-Präfix der Seite ersetzen, `ACTION_URL` durch die URL aus Schritt 5.
-- Texte, Datenschutz-Link und `locale` anpassen.
-- Pflicht für Brevos `main.js`: `#sib-form-container`, `#error-message` und `#success-message` (Klasse `sib-form-message-panel`), `#sib-container`, `form#sib-form`, Feld `name="EMAIL"`, verstecktes `email_address_check`, `locale`. Der Button braucht die Klasse `sib-form-block__button-with-loader` und darin das SVG mit `progress-indicator__icon sib-hide-loader-icon`, sonst bricht `main.js` mit „Cannot read properties of null (reading 'removeClass')“ ab.
-- Damit der Button wie die anderen aussieht: Klassen des Breakdance-Buttons übernehmen (`button-atom button-atom--primary bde-button__button` in einem Wrapper `bde-button`, bei Presets `button-atom--custom` und `bde-preset-<id>`). Auf einer Seite nachsehen, wie Buttons gerendert werden.
-- Button in dieselbe Zeile wie das Eingabefeld (`__zeile`), sonst rutscht er bei einer Fehlermeldung aus der Reihe.
-
-CSS aus `references/formular.css` mit `insert-stylesheet` in eine Sammlung „Newsletter“ importieren, Präfix ersetzen, nur Tokens statt fester Werte (Skill `headspin-tokens`).
+Meta-Beschreibung der Newsletter-Seite in Yoast setzen.
 
 Bekannte Breakdance-Stolperfallen:
 - RichText, Text und Div sind über `edit-post` teils gesperrt („Unknown or hidden element_type“), und das Section-Schema lehnt `draft` und Klassen ab. Dann den Baum per `php-eval` ändern: `\Breakdance\Data\get_meta($id,'_breakdance_data')`, JSON aus `tree_json_string` ändern, `\Breakdance\Data\set_meta(...)` zurückschreiben, `_nextNodeId` hochzählen. In PHP bei `foreach (... as &$x)` nie `$n['children'] ?? []` schreiben: Die Referenz zeigt dann auf eine Kopie, und nichts wird gespeichert. Vorher den alten Baum als Post-Meta sichern.
 - Die globale Regel `.bde-themeless-template-content-area .section-container { padding-left/right: 0 !important }` lässt Sections auf dem Handy ohne Seitenrand. Gegenmittel mit eigener Klasse und `!important`.
-- Nicht das IMM-Element „Responsive Iframe Wrapper“ nehmen: Es gibt den Code genauso roh aus wie das Shortcode-Element, erzwingt aber 16:9 (`height: 0`, `overflow: hidden`) und schneidet das Formular mobil ab. Es ist für echte iframes (Video, Karte) gedacht. Wo es noch steckt, hilft `body .immce-responsive-iframe-wrapper:has(> .<prefix>-newsletter-form) { padding-bottom: 0 !important; height: auto !important; overflow: visible !important; }`. Brevos iframe-Einbettung passt auch nicht: feste Höhe, Brevo-Gestaltung statt der Seiten-Buttons.
+- Kein rohes HTML in Shortcode- oder „Responsive Iframe Wrapper“-Elementen für das Formular (siehe Fallback-Datei, falls doch nötig).
 
-**Danke-Seite** (z. B. `/newsletter-bestaetigt/`): ein kurzer Satz, Link ins Programm oder zum Download. Nicht im Menü, in Yoast `noindex`. In Brevo als Weiterleitung eintragen.
-
-**Verlinken:** Section auf der Startseite (Überschrift, ein Satz, Button zur Newsletter-Seite) und überall, wo die Seite schon zum Abonnieren einlädt (z. B. Kalender- oder Telegram-Kasten). Dort Links als Breakdance-Standardbuttons (`EssentialElements\Button`, Stil `secondary`) statt Textlinks: so ist klar, dass man klicken soll. Ein langer Button-Text bricht in schmalen Spalten auf mehrere Zeilen um, mit Magnus klären.
-
-Meta-Beschreibung der Newsletter-Seite in Yoast setzen.
-
-Nach jeder Änderung: `regenerate-css-cache` für die betroffenen Posts und den Seiten-Cache leeren (WP-Optimize: `wpo_cache_flush(); WP_Optimize_Minify_Cache_Functions::purge();`). Dann im Browser auf Desktop und Handy prüfen (Abstände, Button neben dem Feld, Meldungen).
+Nach jeder Änderung: `regenerate-css-cache` für die betroffenen Posts und den Seiten-Cache leeren (WP-Optimize: `wpo_cache_flush(); WP_Optimize_Minify_Cache_Functions::purge();`). Dann im Browser auf Desktop und Handy prüfen (Abstände, Meldungen).
 
 ## 7. Testen
 
-Den Anmeldetest macht Magnus mit einer eigenen Adresse, Claude kann keine Mails empfangen. Vorher mit Fehleingaben prüfen, ob die deutschen Meldungen erscheinen.
+Den Anmeldetest macht Magnus mit einer eigenen Adresse, Claude kann keine Mails empfangen. Vorher selbst prüfen: leeres Feld und kaputte Adresse zeigen deutsche Meldungen; mit „Store Submission“ an steht nach Magnus' Test im Eintrag Status 201 (bzw. 2xx) von Brevo.
 
-Prüfliste für Magnus: DOI-Mail kommt, Absender und Design stimmen, Klick führt zur Danke-Seite, Willkommensmail kommt mit funktionierendem Abmeldelink, Kontakt steht in der Liste. Im Spam? Header: `dkim=pass` und `dmarc=pass` für die eigene Domain.
+Prüfliste für Magnus: DOI-Mail kommt, Absender und Design stimmen, Klick führt zur Danke-Seite, Willkommensmail kommt mit funktionierendem Abmeldelink. Im Spam? Header: `dkim=pass` und `dmarc=pass` für die eigene Domain.
 
-Ob die DOI-Mail rausging: Brevo → Transaktional → Logs (Tag `optin`, Zeitzone des Kontos).
+Per API nachsehen: `GET /contacts/<email>` (URL-kodiert; `listIds` muss die Liste enthalten, vor dem Klick steht der Kontakt noch nicht drin). Ob die DOI-Mail rausging: `GET /smtp/statistics/events?email=<email>&limit=20` oder Brevo → Transaktional → Logs.
+
+**Beim ersten Einsatz prüfen** (und hier nachtragen):
+- Muss das DOI-Template den Tag `optin` haben, und funktioniert `{{ params.DOIurl }}` als Link? (Doku nennt den Platzhalter, die Tag-Regel war nicht nachlesbar.)
+- Antwort und Verhalten, wenn die Adresse schon in der Liste steht oder abgemeldet ist.
+- Kommt die Willkommensmail über die Automation zuverlässig nach dem Klick?
 
 ## 8. Regelmäßiger Newsletter
 
@@ -141,4 +154,4 @@ Für Magnus offen lassen und im Bericht nennen:
 - Datenschutzerklärung um Brevo (Auftragsverarbeiter Sendinblue GmbH, Berlin) und den Newsletter ergänzen (bei eRecht24 o. Ä. neu erzeugen).
 - AV-Vertrag in Brevo abschließen (Einstellungen).
 
-Bericht: was in Brevo angelegt wurde (IDs von Liste, Templates, Formular), welche Seiten und CSS-Sammlungen auf der Website neu sind, was Magnus noch testen oder erledigen muss.
+Bericht: was in Brevo angelegt wurde (IDs von Domain, Absender, Liste, Templates, Automation), was auf der Website neu ist (mu-plugin, Seiten, Formular), was Magnus noch testen oder erledigen muss. Erinnern: Einrichtungsschlüssel und Header-Datei löschen.
