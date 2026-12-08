@@ -24,7 +24,9 @@
 .<prefix>-newsletter-form__meldung.sib-form-message-panel--active { display: block; }
 .<prefix>-newsletter-form__meldung--fehler { background-color: var(--hcl-brand-3); border-color: var(--hcl-brand-11); }
 
+/* Hinweistext: eigener RichText unter dem Shortcode, im Div mit Abstand --hsp-xs. */
 .<prefix>-newsletter-form__hinweis { margin: 0; font-size: var(--hfs-text-s); color: var(--hcl-neutral-11); }
+.<prefix>-newsletter-form__hinweis p { margin: 0; }
 .<prefix>-newsletter-form__hinweis a { color: inherit; }
 
 /* Nur nötig, wenn die globale Regel die Sections seitlich auf 0 setzt (Section-Klasse anpassen). */

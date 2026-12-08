@@ -94,7 +94,13 @@ Marketing → Formulare → **Anmeldeformular erstellen**:
 
 Breakdance-Formulare haben keine Brevo-Aktion, deshalb Brevos Formular schlank nachbauen.
 
-**Newsletter-Seite** (z. B. `/newsletter/`): Section, kurzer Intro-Text (RichText), darunter ein **Shortcode-Element** (Standard-Element, gibt HTML ungefiltert aus) mit `references/formular.html`:
+**Newsletter-Seite** (z. B. `/newsletter/`): Section, kurzer Intro-Text (RichText), darunter ein **Div** „Anmeldeformular“ (vertikal, Abstand `--hsp-xs`, Klasse für die Lesebreite) mit zwei Kindern:
+1. **Shortcode-Element** (Standard-Element, gibt HTML ungefiltert aus) mit `references/formular.html`, nur das Formular.
+2. **RichText** mit Klasse `<prefix>-newsletter-form__hinweis`: was nach der Anmeldung passiert, Abmeldung, Link zur Datenschutzerklärung (Beispieltext unten in `formular.html`).
+
+Alle Texte, die Magnus später ändern will, gehören in normale Textelemente. Im Shortcode bleibt nur Technik. Das HTML im Shortcode ohne Zeilenumbrüche speichern (`>\s+<` → `><`, Zeilen im `<script>` mit Leerzeichen verbinden): Bearbeitet Magnus den Shortcode im Builder, wurden die Abstände sonst viel zu groß (schreiauf.de, 08.12.2026).
+
+Zum Formular-HTML:
 - `<prefix>` durch das CSS-Präfix der Seite ersetzen, `ACTION_URL` durch die URL aus Schritt 5.
 - Texte, Datenschutz-Link und `locale` anpassen.
 - Pflicht für Brevos `main.js`: `#sib-form-container`, `#error-message` und `#success-message` (Klasse `sib-form-message-panel`), `#sib-container`, `form#sib-form`, Feld `name="EMAIL"`, verstecktes `email_address_check`, `locale`. Der Button braucht die Klasse `sib-form-block__button-with-loader` und darin das SVG mit `progress-indicator__icon sib-hide-loader-icon`, sonst bricht `main.js` mit „Cannot read properties of null (reading 'removeClass')“ ab.
@@ -106,7 +112,7 @@ CSS aus `references/formular.css` mit `insert-stylesheet` in eine Sammlung „Ne
 Bekannte Breakdance-Stolperfallen:
 - RichText, Text und Div sind über `edit-post` teils gesperrt („Unknown or hidden element_type“), und das Section-Schema lehnt `draft` und Klassen ab. Dann den Baum per `php-eval` ändern: `\Breakdance\Data\get_meta($id,'_breakdance_data')`, JSON aus `tree_json_string` ändern, `\Breakdance\Data\set_meta(...)` zurückschreiben, `_nextNodeId` hochzählen. In PHP bei `foreach (... as &$x)` nie `$n['children'] ?? []` schreiben: Die Referenz zeigt dann auf eine Kopie, und nichts wird gespeichert. Vorher den alten Baum als Post-Meta sichern.
 - Die globale Regel `.bde-themeless-template-content-area .section-container { padding-left/right: 0 !important }` lässt Sections auf dem Handy ohne Seitenrand. Gegenmittel mit eigener Klasse und `!important`.
-- Mit dem älteren IMM-Element „Responsive Iframe Wrapper“ statt Shortcode: Es erzwingt 16:9 und schneidet das Formular mobil ab. Siehe Override in der alten Anleitung (`:has(> .mein-formular)`).
+- Nicht das IMM-Element „Responsive Iframe Wrapper“ nehmen: Es gibt den Code genauso roh aus wie das Shortcode-Element, erzwingt aber 16:9 (`height: 0`, `overflow: hidden`) und schneidet das Formular mobil ab. Es ist für echte iframes (Video, Karte) gedacht. Wo es noch steckt, hilft `body .immce-responsive-iframe-wrapper:has(> .<prefix>-newsletter-form) { padding-bottom: 0 !important; height: auto !important; overflow: visible !important; }`. Brevos iframe-Einbettung passt auch nicht: feste Höhe, Brevo-Gestaltung statt der Seiten-Buttons.
 
 **Danke-Seite** (z. B. `/newsletter-bestaetigt/`): ein kurzer Satz, Link ins Programm oder zum Download. Nicht im Menü, in Yoast `noindex`. In Brevo als Weiterleitung eintragen.
 
