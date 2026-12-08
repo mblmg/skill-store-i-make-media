@@ -13,6 +13,12 @@ Claude-Plugin-Marktplatz mit Spiegeln von Skills, die selbst keinen Marktplatz h
 | brevo-newsletter-doi | Eigener Skill: Newsletter mit Double-Opt-in über Brevo | Von Hand |
 | unslop | [heydamir/unslop](https://github.com/heydamir/unslop) | GitHub Action, täglich 04:17 UTC |
 
+## Anleitungen zum Selbermachen
+
+Schritt-für-Schritt-Anleitungen für Menschen, wenn ein Ablauf von Hand durchgespielt werden soll:
+
+- [Brevo: Newsletter mit Double-Opt-in einrichten](anleitungen/brevo-double-opt-in.md) (passender Skill: `brevo-newsletter-doi`)
+
 ## Einrichtung in claude.ai
 
 1. claude.ai → **Anpassen** → **Plugins** → **Hinzufügen** → **Marktplatz hinzufügen** → `mblmg/skill-store-i-make-media`
