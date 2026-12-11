@@ -1,7 +1,7 @@
 {
   "name": "unslop",
   "description": "Turns vibecoded, AI-looking UI into a designed interface with its own character. Mirrored from heydamir/unslop.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "Damir Sokolovsky",
     "url": "https://github.com/heydamir"
