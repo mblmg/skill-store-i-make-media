@@ -50,6 +50,7 @@ Lage des Motivs und der leeren Fläche nennen: `subject in the left third, calm 
 - **Skizze zu Bild:** Aufbau der Skizze folgen, ausgeführt als [Stil], [Material], [Licht]. Keine Skizzenlinien.
 - **Icon oder Sticker:** ein Motiv, dicke gleichmäßige Kontur, begrenzte Palette, viel Rand, einfarbiger Hintergrund.
 - **Infografik:** Quelle, was daraus gezeigt wird, Darstellungsform. Zahlen selbst liefern und danach prüfen.
+- **Mischwesen** (**E**): Je Körperteil sagen, was menschlich bleibt und was tierisch wird, auch was dafür **verschwindet** (`no human ears`). Sonst kommt beides vor, etwa vier Ohren.
 - **Figurenblatt** (nicht aus den Guides): Vorder-, Seiten- und Rückansicht, neutraler Grund, gleiche Proportionen.
 
 ## Grenzen

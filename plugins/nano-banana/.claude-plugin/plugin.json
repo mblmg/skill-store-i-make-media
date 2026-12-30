@@ -1,7 +1,7 @@
 {
   "name": "nano-banana",
   "description": "Bilder mit Nano Banana über das eigene Gemini-Abo im Browser erzeugen und bearbeiten, lokal ablegen. Verbessert seine Anleitung selbst.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": { "name": "Magnus Brühl" },
   "homepage": "https://github.com/mblmg/skill-store-i-make-media"
 }
