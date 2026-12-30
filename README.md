@@ -18,6 +18,7 @@ Claude-Plugin-Marktplatz mit Spiegeln von Skills, die selbst keinen Marktplatz h
 Schritt-für-Schritt-Anleitungen für Menschen, wenn ein Ablauf von Hand durchgespielt werden soll:
 
 - [Brevo: Newsletter mit Double-Opt-in einrichten](anleitungen/brevo-double-opt-in.md) (passender Skill: `brevo-newsletter-doi`)
+| nano-banana | Eigener Skill, Bilder über das Gemini-Abo | Verbessert sich selbst, siehe unten |
 
 ## Einrichtung in claude.ai
 
@@ -29,6 +30,14 @@ Schritt-für-Schritt-Anleitungen für Menschen, wenn ein Ablauf von Hand durchge
 
 Neuen Ordner unter `plugins/<name>/` anlegen (mit `.claude-plugin/plugin.json` und `skills/<name>/SKILL.md`),
 in `.claude-plugin/marketplace.json` eintragen und im Workflow einen weiteren Job ergänzen.
+
+## nano-banana
+
+Braucht je Gerät Chrome mit der Claude-Erweiterung, eine Anmeldung bei Gemini, Python mit Pillow und Git mit Schreibrecht
+auf dieses Repo. Ohne Schreibrecht funktioniert der Skill, lernt aber nur lokal.
+
+Der Skill pflegt `references/` und `scripts/nb.py` selbst und pusht nach `main`. `scripts/lernen.py` prüft vorher Umfang und
+private Angaben. Regeln in `SKILL.md` ändert er nicht. Eine falsche Erkenntnis mit `git revert <Commit>` zurücknehmen.
 
 ## Lizenz
 
